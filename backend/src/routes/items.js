@@ -31,10 +31,14 @@ function validateItem(body) {
 }
 
 // GET /api/items
+// Query params: q (search)
+// limit (max items)
+// page (1-based), 
+// pageSize (default 20)
 router.get("/", async (req, res, next) => {
   try {
     const data = await readData();
-    const { limit, q } = req.query;
+    const { limit, q, page, pageSize } = req.query;
     let results = data;
 
     if (q) {
@@ -46,7 +50,7 @@ router.get("/", async (req, res, next) => {
       );
     }
 
-    if (limit !== undefined) {
+    if (limit !== undefined && page === undefined) {
       const n = parseInt(limit, 10);
       if (!Number.isFinite(n) || n < 0) {
         const err = new Error('"limit" must be a non-negative integer.');
@@ -54,9 +58,26 @@ router.get("/", async (req, res, next) => {
         throw err;
       }
       results = results.slice(0, n);
+      return res.json(results);
     }
 
-    res.json(results);
+    // Pagination
+    const size = Math.max(1, parseInt(pageSize, 10) || 20);
+    const currentPage = Math.max(1, parseInt(page, 10) || 1);
+    const total = results.length;
+    const totalPages = Math.ceil(total / size);
+    const start = (currentPage - 1) * size;
+    const paginatedItems = results.slice(start, start + size);
+
+    res.json({
+      items: paginatedItems,
+      pagination: {
+        total,
+        page: currentPage,
+        pageSize: size,
+        totalPages,
+      },
+    });
   } catch (err) {
     next(err);
   }
