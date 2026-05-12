@@ -3,6 +3,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import Items from './Items';
 import ItemDetail from './ItemDetail';
 import { DataProvider } from '../state/DataContext';
+import './App.css';
 
 function App() {
   return (
