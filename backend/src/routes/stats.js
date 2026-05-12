@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const router = express.Router();
+const { mean } = require("../utils/stats");
 
 const DATA_PATH = path.join(__dirname, "../../../data/items.json");
 
@@ -24,10 +25,8 @@ async function computeStats() {
   const items = JSON.parse(raw);
 
   const total = items.length;
-  const averagePrice =
-    total === 0
-      ? 0
-      : items.reduce((acc, cur) => acc + (cur.price ?? 0), 0) / total;
+  const prices = items.map((item) => item.price ?? 0);
+  const averagePrice = mean(prices);
 
   return { total, averagePrice };
 }
